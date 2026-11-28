@@ -1,0 +1,243 @@
+:root {
+  color-scheme: dark;
+  --bg: #14181d;
+  --panel: #171a1e;
+  --text: #f3efe8;
+  --muted: #b1a89c;
+  --line: #343a42;
+  --accent: #e0b15a;
+  --todo: #e7c4a4;
+  --todo-bg: #3a2c24;
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1, h2, h3, p { margin: 0; }
+
+button,
+a { font: inherit; color: inherit; }
+
+#viewport {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#chrome {
+  position: fixed;
+  z-index: 2;
+  top: 16px;
+  left: 16px;
+  max-width: min(320px, calc(100% - 32px));
+  pointer-events: none;
+}
+
+.eyebrow {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 { font-size: 1.35rem; font-weight: 650; }
+
+.hint {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+#section-nav {
+  position: fixed;
+  z-index: 2;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: min(52vh, 420px);
+  overflow: auto;
+}
+
+#section-nav button {
+  text-align: left;
+  background: #1c2128ee;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+#section-nav button[aria-current="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#panel {
+  position: fixed;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  width: min(420px, 100%);
+  height: 100%;
+  overflow: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  padding: 20px 20px 40px;
+}
+
+#panel[hidden] { display: none !important; }
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.panel-header h2 { font-size: 1.45rem; }
+
+.model-note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.close {
+  flex: none;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.banner,
+.gap {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.banner {
+  padding: 10px 12px;
+  background: #242018;
+  border-radius: 8px;
+}
+
+dl { margin: 18px 0 0; }
+
+dl div + div { margin-top: 12px; }
+
+dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+dd { margin: 4px 0 0; }
+
+h3 {
+  margin-top: 22px;
+  font-size: 0.95rem;
+}
+
+.todo {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--todo-bg);
+  color: var(--todo);
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+}
+
+.fact-value { margin-top: 4px; }
+
+.source-line {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.source-line a,
+figcaption a { color: var(--accent); }
+
+.fact-list { margin: 8px 0 0; padding-left: 18px; }
+
+.drawings { display: flex; flex-direction: column; gap: 16px; margin-top: 12px; }
+
+figure { margin: 0; }
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0e1013;
+  border-radius: 6px;
+}
+
+figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+figcaption strong { color: var(--text); }
+
+#fallback {
+  position: fixed;
+  z-index: 4;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  margin: 0;
+  padding: 12px;
+  background: #3a2424;
+  border-radius: 8px;
+}
+
+#fallback[hidden] { display: none !important; }
+
+@media (max-width: 800px) {
+  #section-nav {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: none;
+    flex-direction: row;
+    padding: 8px;
+    background: #12161bee;
+  }
+
+  #section-nav button { flex: none; }
+
+  #panel {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: min(72vh, 560px);
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  body:has(#panel:not([hidden])) #section-nav { display: none; }
+}

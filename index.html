@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eiffel Tower sections</title>
+  </head>
+  <body>
+    <canvas id="viewport" aria-hidden="true"></canvas>
+    <header id="chrome">
+      <p class="eyebrow">Schematic model</p>
+      <h1>Eiffel Tower</h1>
+      <p class="hint">Drag to orbit. Scroll or pinch to zoom. Click a section, or choose one from the list.</p>
+    </header>
+    <nav id="section-nav" aria-label="Tower sections"></nav>
+    <aside id="panel" hidden></aside>
+    <p id="fallback" hidden>
+      WebGL is not available in this browser, so the 3D view cannot start. The section list still opens the notes panel.
+    </p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
