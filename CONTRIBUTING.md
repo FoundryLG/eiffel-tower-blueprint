@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping people learn how the Eiffel Tower was engineered. Corrections, confirmations, plates, model improvements and bug reports are all welcome.
+Thanks for helping [Project Eiffel](https://projecteiffel.org) teach people how the Eiffel Tower was engineered. Corrections, confirmations, plates, model improvements and bug reports are all welcome.
 
 ## Check the French
 
