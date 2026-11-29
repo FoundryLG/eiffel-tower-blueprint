@@ -1,5 +1,6 @@
 import type { DrawingRecord, FactField, SectionRecord } from "../types.ts";
 import { overviewDrawings, plates } from "./drawings.ts";
+import { entries } from "./entries.ts";
 
 /**
  * Clickable sections of the schematic tower.
@@ -9,7 +10,7 @@ import { overviewDrawings, plates } from "./drawings.ts";
  * plates. The model's axes are not a surveyed compass orientation.
  * Section ids appear in shared `#section=` links, so keep them stable.
  *
- * Do not fill a fact from memory. `validateSections` rejects a todo field that
+ * Written entries live in entries.ts. Do not fill a fact from memory. `validateSections` rejects a todo field that
  * already has text, and a sourced field that has no citation.
  */
 
@@ -35,29 +36,14 @@ export const SECTION_GROUPS: readonly { label: string; ids: readonly SectionId[]
   { label: "Base", ids: ["arches", "pier-north", "pier-east", "pier-south", "pier-west"] },
 ];
 
-export function todoFact(): FactField {
-  return { status: "todo", value: "" };
-}
-
-/** Everything starts as `todo`. Pass `sourced` to fill in what has been checked. */
+/** Written fields come from entries.ts; pass `extra` to attach drawings. */
 function section(
   id: SectionId,
   name: string,
   modelNote: string,
-  sourced: Partial<Omit<SectionRecord, "id" | "name" | "modelNote">> = {},
+  extra: Partial<Pick<SectionRecord, "drawings">> = {},
 ): SectionRecord {
-  return {
-    id,
-    name,
-    modelNote,
-    heightRange: todoFact(),
-    materials: todoFact(),
-    constructionDates: todoFact(),
-    description: todoFact(),
-    facts: [],
-    drawings: [],
-    ...sourced,
-  };
+  return { id, name, modelNote, ...entries[id], drawings: [], ...extra };
 }
 
 export const sections: readonly SectionRecord[] = [
@@ -65,61 +51,130 @@ export const sections: readonly SectionRecord[] = [
     "pier-north",
     "North pier",
     "Corner leg on the model's +Z side, from its footing to the underside of the first platform.",
-    { drawings: [plates.foundations, plates.bearings, plates.firstFloorLayout, plates.diagonalSection] },
+    {
+      drawings: [
+        plates.excavation,
+        plates.foundations,
+        plates.bearings,
+        plates.firstFloorLayout,
+        plates.diagonalSection,
+        plates.erection,
+      ],
+    },
   ),
   section(
     "pier-east",
     "East pier",
     "Corner leg on the model's -X side, from its footing to the underside of the first platform.",
-    { drawings: [plates.foundations, plates.bearings, plates.firstFloorLayout] },
+    {
+      drawings: [
+        plates.excavation,
+        plates.foundations,
+        plates.bearings,
+        plates.firstFloorLayout,
+        plates.erection,
+      ],
+    },
   ),
   section(
     "pier-south",
     "South pier",
     "Corner leg on the model's -Z side, from its footing to the underside of the first platform.",
-    { drawings: [plates.foundations, plates.bearings, plates.firstFloorLayout, plates.diagonalSection] },
+    {
+      drawings: [
+        plates.excavation,
+        plates.foundations,
+        plates.bearings,
+        plates.firstFloorLayout,
+        plates.diagonalSection,
+        plates.erection,
+      ],
+    },
   ),
   section(
     "pier-west",
     "West pier",
     "Corner leg on the model's +X side, from its footing to the underside of the first platform.",
-    { drawings: [plates.foundations, plates.bearings, plates.firstFloorLayout] },
+    {
+      drawings: [
+        plates.excavation,
+        plates.foundations,
+        plates.bearings,
+        plates.firstFloorLayout,
+        plates.erection,
+      ],
+    },
   ),
   section(
     "arches",
     "First-level arches",
     "Four decorative arches, one on each face, between neighbouring legs below the first platform.",
-    { drawings: [plates.arches] },
+    {
+      drawings: [
+        plates.arches,
+      ],
+    },
   ),
   section(
     "platform-1",
     "First platform",
     "Deck, fascia, and railing at the top of the four lower legs.",
-    { drawings: [plates.arches, plates.gallery, plates.firstFloorLayout, plates.floorElevations] },
+    {
+      drawings: [
+        plates.arches,
+        plates.gallery,
+        plates.firstFloorLayout,
+        plates.floorElevations,
+        plates.erection,
+      ],
+    },
   ),
   section(
     "shaft-mid",
     "First-to-second shaft",
     "The four lattice legs between the first and second platforms.",
-    { drawings: [plates.diagonalSection] },
+    {
+      drawings: [
+        plates.diagonalSection,
+        plates.erection,
+      ],
+    },
   ),
   section(
     "platform-2",
     "Second platform",
     "Deck, fascia, and railing between the middle legs and the upper shaft.",
-    { drawings: [plates.floorElevations, plates.edouxLift] },
+    {
+      drawings: [
+        plates.floorElevations,
+        plates.edouxLift,
+        plates.erection,
+      ],
+    },
   ),
   section(
     "shaft-upper",
     "Upper shaft",
     "Single tapering lattice shaft between the second platform and the summit.",
-    { drawings: [plates.diagonalSection, plates.edouxLift] },
+    {
+      drawings: [
+        plates.diagonalSection,
+        plates.edouxLift,
+        plates.erection,
+      ],
+    },
   ),
   section(
     "summit",
     "Summit",
     "Top decks, cabin, cupola, and antenna above the upper shaft.",
-    { drawings: [plates.upperPart, plates.floorElevations] },
+    {
+      drawings: [
+        plates.upperPart,
+        plates.floorElevations,
+        plates.erection,
+      ],
+    },
   ),
 ];
 

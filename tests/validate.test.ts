@@ -86,6 +86,19 @@ test("every section has a drawing", () => {
   for (const section of sections) assert.ok(section.drawings.length > 0, section.id);
 });
 
+test("every written field is filled and cited", () => {
+  for (const section of sections) {
+    const fields = [
+      section.heightRange,
+      section.materials,
+      section.constructionDates,
+      section.description,
+      ...section.facts,
+    ];
+    for (const field of fields) assert.equal(field.status, "sourced", section.id);
+  }
+});
+
 test("mesh and data ids must match", () => {
   assert.throws(() => validateSections(SECTION_IDS.slice(1)), /No mesh for/);
   assert.throws(() => validateSections([...SECTION_IDS, "extra"]), /not in the section data/);

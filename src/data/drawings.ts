@@ -26,6 +26,18 @@ function plate(file: string, numeral: string, title: string, caption: string): D
 }
 
 export const plates = {
+  excavation: plate(
+    "02",
+    "II",
+    "Nature du sol. Déblais à l’air libre. Déblais à l’air comprimé. Maçonnerie de béton",
+    "The ground beneath the piers, excavation in open air and under compressed air, and the concrete work.",
+  ),
+  erection: plate(
+    "24",
+    "XXIV",
+    "Diagramme du montage. Grue",
+    "How the tower was erected, stage by stage, with the climbing cranes.",
+  ),
   elevation: plate(
     "01",
     "I",

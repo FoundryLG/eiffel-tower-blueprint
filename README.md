@@ -2,7 +2,7 @@
 
 A static, client-side Three.js exhibit of a **schematic** Eiffel Tower, split into ten sections. Visitors orbit the tower, pick a section on the model or in the list, and read its entry.
 
-Each section links plates from Eiffel's 1900 atlas. Written facts are intentionally empty: every historical field is marked `todo` until someone attaches a real citation. The model is original geometry written for this repo. It is not a measured model and it does not use a third-party 3D asset.
+Each section has a written entry and plates from Eiffel's 1900 book. Every statement carries a citation; the evidence and open questions are in [docs/sources.md](docs/sources.md). The model is original geometry written for this repo. It is not a measured model and it does not use a third-party 3D asset.
 
 ## Run
 
@@ -41,7 +41,9 @@ If the site is served from a subpath, set `base` in `vite.config.ts` (for exampl
 index.html                Page shell, intro and about dialogs
 src/main.ts               Wires the list, panel, dialogs, and 3D view
 src/types.ts              FactField, DrawingRecord, SectionRecord
-src/data/sections.ts      Section list, groups, facts, validation. Edit this to add sources.
+src/data/sections.ts      Section list, groups, drawings, validation
+src/data/entries.ts       Written entries. Edit this to add or correct facts.
+src/data/citations.ts     Citation helpers for the two volumes
 src/data/drawings.ts      Atlas plates and their source details
 src/scene/profile.ts      Schematic size settings. Not historical dimensions.
 src/scene/parts/          Legs, arches, platforms, shaft, summit
@@ -64,23 +66,15 @@ Section ids: `pier-north`, `pier-east`, `pier-south`, `pier-west`, `arches`, `pl
 
 ## Adding a sourced fact
 
-Add a fact only when the source is open in front of you. Pass it as part of the last argument of that section's `section()` call:
+Add a fact only when the source is open in front of you. In `src/data/entries.ts`, use a helper from `citations.ts`:
 
 ```ts
-section("summit", "Summit", "Top decks, cabin, cupola, and antenna above the upper shaft.", {
-  heightRange: {
-    status: "sourced",
-    value: "Wording taken from that source.",
-    source: {
-      title: "Document title",
-      url: "https://example.test/the-page-you-opened",
-      accessed: "YYYY-MM-DD",
-    },
-  },
-}),
+plateFact("What the sheet shows, in your own words.", "XV"),
+textFact("What the passage says, in your own words.", "p. 80"),
+photoFact("What the photograph records.", "Its printed caption"),
 ```
 
-Do not invent figures, dates, or descriptions to make the panel look finished. Extra notes go in `facts` as more `FactField`s. Leave `facts` empty if you have none.
+For another source, write a full `FactField` with `status: "sourced"`, a `value`, and a `source` with `title`, `url`, and `accessed`. Anything unsourced stays `{ status: "todo", value: "" }`. Do not invent figures, dates, or descriptions.
 
 ## Adding a drawing
 
@@ -96,12 +90,12 @@ Use scans you can point at — for example plates from Gustave Eiffel's *La tour
 - Tower model: original schematic geometry in this repository. Proportions in `src/scene/profile.ts` are layout settings, not survey data.
 - [three.js](https://github.com/mrdoob/three.js) (MIT), including `OrbitControls` and `BufferGeometryUtils`.
 - [Cormorant Garamond](https://github.com/CatharsisFonts/Cormorant) (SIL OFL 1.1), self-hosted through `@fontsource`.
-- Drawings: Eiffel, Gustave: Gustave Eiffel. *La tour de trois cents mètres*. Paris: Société des imprimeries Lemercier, 1900. ETH-Bibliothek Zürich, Rar 9704, <https://doi.org/10.3931/e-rara-28271>, Public Domain Mark. Plates I, III, VI, XI, XIII, XV, XVIII, XIX, XX, and XXIII ter, cropped and resized. ETH asks to be told where its material is used.
+- Drawings: Eiffel, Gustave: Gustave Eiffel. *La tour de trois cents mètres*. Paris: Société des imprimeries Lemercier, 1900. ETH-Bibliothek Zürich, Rar 9704, <https://doi.org/10.3931/e-rara-28271>, Public Domain Mark. Plates I, II, III, VI, XI, XIII, XV, XVIII, XIX, XX, XXIII ter, and XXIV, cropped and resized. ETH asks to be told where its material is used.
 - This repository has no license of its own yet.
 
 ## Next steps
 
-1. Source each fact from a page you opened, then flip the field to `sourced` with a citation. Likely starting points: the official tower key figures, and Eiffel's 1900 text and atlas. Do not copy numbers out of `profile.ts`.
-2. Add more plates where they help, such as VII and VIII (general framework).
+1. Have someone who reads French review the summaries.
+2. Add more plates where they help, such as VII and VIII (general framework), and the construction photographs.
 3. Choose a host and a license.
 4. Try the site on real touch devices.
