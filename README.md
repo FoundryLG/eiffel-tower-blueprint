@@ -1,8 +1,12 @@
-# Eiffel Tower sections
+# Project Eiffel
+
+**Explore it at [projecteiffel.org](https://projecteiffel.org).**
 
 Created by Luis Gutierrez ([@foundryLG](https://x.com/foundryLG)). **[Follow me on X](https://x.com/foundryLG)** to see where the project goes next.
 
 A community project for learning how the Eiffel Tower was engineered.
+
+> Project Eiffel is unofficial. It is not affiliated with or endorsed by the Société d’Exploitation de la Tour Eiffel (SETE), which operates the tower.
 
 A static, client-side Three.js exhibit of a **schematic** Eiffel Tower, split into ten sections. Visitors orbit the tower, pick a section on the model or in the list, and read its entry.
 
@@ -51,7 +55,7 @@ Bad data fails the build. GitHub Actions runs `npm run build` on pull requests a
 
 ## Deploy
 
-[`deploy.yml`](.github/workflows/deploy.yml) publishes the site to GitHub Pages on every push to `main`. It runs only while the repository is public. To turn it on:
+[`deploy.yml`](.github/workflows/deploy.yml) publishes the site to GitHub Pages, at [projecteiffel.org](https://projecteiffel.org), on every push to `main`. It runs only while the repository is public. To turn it on:
 
 1. In the repository on GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
 2. Push to `main`, or run the workflow from the **Actions** tab.
@@ -129,5 +133,5 @@ Use scans you can point at — for example plates from Gustave Eiffel's *La tour
 
 1. Have someone who reads French review the summaries.
 2. Add more plates where they help, such as VII and VIII (general framework), and the construction photographs.
-3. Publish the site, then tell ETH-Bibliothek where its scans are used.
+3. Tell ETH-Bibliothek that its scans are used at projecteiffel.org.
 4. Try the site on real touch devices.
