@@ -10,9 +10,9 @@ const DURATION_MS = 900;
 /** Viewing angle that shows each pier from its own side. */
 const PIER_AZIMUTH: Record<string, number> = {
   "pier-north": 0.35,
-  "pier-east": Math.PI / 2 - 0.35,
+  "pier-east": -Math.PI / 2 + 0.35,
   "pier-south": Math.PI - 0.35,
-  "pier-west": -Math.PI / 2 + 0.35,
+  "pier-west": Math.PI / 2 - 0.35,
 };
 
 interface Pose {

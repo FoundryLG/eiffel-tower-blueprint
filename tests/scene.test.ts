@@ -73,13 +73,27 @@ test("piers sit on the axes their ids name", () => {
   const tower = createTower();
   const expected = {
     "pier-north": new Vector3(0, 0, 1),
-    "pier-east": new Vector3(1, 0, 0),
+    "pier-east": new Vector3(-1, 0, 0),
     "pier-south": new Vector3(0, 0, -1),
-    "pier-west": new Vector3(-1, 0, 0),
+    "pier-west": new Vector3(1, 0, 0),
   };
   for (const [id, axis] of Object.entries(expected)) {
     const centre = tower.boundsOf(id)!.getCenter(new Vector3()).setY(0);
     assert.ok(centre.normalize().distanceTo(axis) < 0.01, id);
+  }
+});
+
+test("seen from above, the piers run clockwise from north to west", () => {
+  const tower = createTower();
+  // Screen coordinates for a viewer looking straight down: x right, z downward.
+  const angles = ["pier-north", "pier-east", "pier-south", "pier-west"].map((id) => {
+    const centre = tower.boundsOf(id)!.getCenter(new Vector3());
+    return Math.atan2(centre.z, centre.x);
+  });
+  for (let index = 0; index < 4; index += 1) {
+    // With z downward, an increasing angle turns clockwise.
+    const turn = (angles[(index + 1) % 4]! - angles[index]! + Math.PI * 2) % (Math.PI * 2);
+    assert.ok(Math.abs(turn - Math.PI / 2) < 0.01, `step ${index}`);
   }
 });
 

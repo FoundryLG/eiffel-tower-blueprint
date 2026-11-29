@@ -119,11 +119,11 @@ export function mountPanel(
     for (const drawing of section.drawings) {
       const card = button("drawing-card", "", () => handlers.onDrawing(drawing));
       const image = el("img");
-      image.src = publicUrl(drawing.image);
+      image.src = publicUrl(drawing.thumbnail);
       image.alt = "";
       image.loading = "lazy";
       image.addEventListener("error", () => {
-        image.replaceWith(el("span", "gap", `Image failed to load (${drawing.image}).`));
+        image.replaceWith(el("span", "gap", `Image failed to load (${drawing.thumbnail}).`));
       });
       card.append(image, el("strong", undefined, drawing.title), el("span", undefined, drawing.date));
       grid.append(card);

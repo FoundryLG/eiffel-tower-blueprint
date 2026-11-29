@@ -8,6 +8,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Box3, PerspectiveCamera, Raycaster, Vector2 } from "three";
+import { overviewDrawings } from "../src/data/drawings.ts";
 import { SECTION_IDS, sections, validateSections } from "../src/data/sections.ts";
 import { createTower } from "../src/scene/createTower.ts";
 import { sectionIdFromObject } from "../src/scene/geometry.ts";
@@ -17,8 +18,8 @@ const tower = createTower();
 tower.object.updateMatrixWorld(true);
 validateSections(tower.ids);
 
-const missingFiles = sections
-  .flatMap((section) => section.drawings.map((drawing) => drawing.image))
+const missingFiles = [...sections.flatMap((section) => section.drawings), ...overviewDrawings]
+  .flatMap((drawing) => [drawing.image, drawing.thumbnail])
   .filter((image) => !existsSync(fileURLToPath(new URL(`../public/${image}`, import.meta.url))));
 if (missingFiles.length > 0) {
   throw new Error(`Drawing files missing from public/: ${missingFiles.join(", ")}`);

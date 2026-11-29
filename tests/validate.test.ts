@@ -9,10 +9,12 @@ const drawing: DrawingRecord = {
   title: "Fixture",
   date: "Fixture",
   image: "drawings/fixture.png",
+  thumbnail: "drawings/fixture-thumb.png",
   sourceArchive: "Fixture",
   sourceUrl: "https://example.test/item",
   license: "Fixture",
   caption: "Fixture",
+  credit: "Fixture",
 };
 const sourced: FactField = {
   status: "sourced",
@@ -52,11 +54,36 @@ test("facts need a value and a web citation", () => {
 
 test("drawings need ids, safe paths, and web sources", () => {
   rejects({ drawings: [{ ...drawing, id: "" }] }, /missing id/);
-  rejects({ drawings: [drawing, drawing] }, /reuses a drawing id/);
+  rejects({ drawings: [drawing, drawing] }, /listed twice/);
   rejects({ drawings: [{ ...drawing, license: "" }] }, /missing license/);
+  rejects({ drawings: [{ ...drawing, credit: "" }] }, /missing credit/);
+  rejects({ drawings: [{ ...drawing, thumbnail: "x.png" }] }, /under drawings/);
   rejects({ drawings: [{ ...drawing, image: "drawings/../x.png" }] }, /under drawings/);
   rejects({ drawings: [{ ...drawing, image: "https://example.test/x.png" }] }, /under drawings/);
   rejects({ drawings: [{ ...drawing, sourceUrl: "ftp://example.test" }] }, /not http/);
+});
+
+test("sections may share a drawing only as the same record", () => {
+  const share = (second: DrawingRecord): SectionRecord[] =>
+    sections.map((section, index) =>
+      index < 2 ? { ...section, drawings: [index === 0 ? drawing : second] } : section,
+    );
+  validateSections(SECTION_IDS, share({ ...drawing }));
+  assert.throws(
+    () => validateSections(SECTION_IDS, share({ ...drawing, caption: "Other" })),
+    /different details/,
+  );
+});
+
+test("overview drawings are checked too", () => {
+  assert.throws(
+    () => validateSections(SECTION_IDS, sections, [{ ...drawing, license: "" }]),
+    /overview drawing "fixture" is missing license/,
+  );
+});
+
+test("every section has a drawing", () => {
+  for (const section of sections) assert.ok(section.drawings.length > 0, section.id);
 });
 
 test("mesh and data ids must match", () => {

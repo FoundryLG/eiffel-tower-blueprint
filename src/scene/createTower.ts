@@ -29,13 +29,14 @@ const GILT = 0xb89560;
 
 /**
  * Corners of the square outline. The whole tower is turned 45 degrees, which
- * puts these four on the +Z, +X, -Z, and -X axes.
+ * puts these four on the model's axes. Seen from above they run clockwise:
+ * north, east, south, west, matching the pier plans in Eiffel's plates.
  */
 const PIERS: readonly { id: SectionId; corner: Corner }[] = [
   { id: "pier-north", corner: { x: -1, z: 1 } },
-  { id: "pier-east", corner: { x: 1, z: 1 } },
+  { id: "pier-east", corner: { x: -1, z: -1 } },
   { id: "pier-south", corner: { x: 1, z: -1 } },
-  { id: "pier-west", corner: { x: -1, z: -1 } },
+  { id: "pier-west", corner: { x: 1, z: 1 } },
 ];
 
 export function createTower(): TowerModel {

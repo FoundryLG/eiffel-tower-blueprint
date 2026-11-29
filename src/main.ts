@@ -1,6 +1,7 @@
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-600.css";
 import "./style.css";
+import { overviewDrawings } from "./data/drawings.ts";
 import { getSection, SECTION_GROUPS, SECTION_IDS, sections, validateSections } from "./data/sections.ts";
 import type { TowerView } from "./scene/view.ts";
 import { mountAbout, mountIntro } from "./ui/dialogs.ts";
@@ -118,6 +119,10 @@ resetButton.addEventListener("click", () => {
   else view?.focus(null);
 });
 
+required("#overview-open", HTMLButtonElement).addEventListener("click", () => {
+  const drawing = overviewDrawings[0];
+  if (drawing) openDrawing(drawing);
+});
 mountAbout(required("#about", HTMLDialogElement), required("#about-open", HTMLButtonElement));
 const initial = readHash();
 mountIntro(required("#intro", HTMLDialogElement), initial !== null);

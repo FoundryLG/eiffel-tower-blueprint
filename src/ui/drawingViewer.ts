@@ -117,10 +117,13 @@ export function mountDrawingViewer(dialog: HTMLDialogElement): (drawing: Drawing
     failed.hidden = true;
     failed.textContent = `Image failed to load (${drawing.image}).`;
     image.alt = drawing.title;
+    // Clear first so the previous sheet is not shown while this one loads.
+    image.removeAttribute("src");
     image.src = publicUrl(drawing.image);
     details.replaceChildren(
       el("p", undefined, drawing.caption),
       el("p", "source-line", `${drawing.date}. ${drawing.sourceArchive}. License: ${drawing.license}.`),
+      el("p", "source-line", `Credit: ${drawing.credit}`),
       externalLink("View at the source archive", drawing.sourceUrl),
     );
     dialog.showModal();

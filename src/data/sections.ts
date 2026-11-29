@@ -1,10 +1,12 @@
-import type { FactField, SectionRecord } from "../types.ts";
+import type { DrawingRecord, FactField, SectionRecord } from "../types.ts";
+import { overviewDrawings, plates } from "./drawings.ts";
 
 /**
  * Clickable sections of the schematic tower.
  *
- * Pier names follow this model's axes (+Z north, +X east, -Z south, -X west).
- * They label the meshes. They are not a surveyed orientation of the monument.
+ * Pier names sit on this model's axes (+Z north, -X east, -Z south, +X west),
+ * so that seen from above they run clockwise like the pier plans in Eiffel's
+ * plates. The model's axes are not a surveyed compass orientation.
  * Section ids appear in shared `#section=` links, so keep them stable.
  *
  * Do not fill a fact from memory. `validateSections` rejects a todo field that
@@ -63,51 +65,61 @@ export const sections: readonly SectionRecord[] = [
     "pier-north",
     "North pier",
     "Corner leg on the model's +Z side, from its footing to the underside of the first platform.",
+    { drawings: [plates.foundations, plates.bearings, plates.firstFloorLayout, plates.diagonalSection] },
   ),
   section(
     "pier-east",
     "East pier",
-    "Corner leg on the model's +X side, from its footing to the underside of the first platform.",
+    "Corner leg on the model's -X side, from its footing to the underside of the first platform.",
+    { drawings: [plates.foundations, plates.bearings, plates.firstFloorLayout] },
   ),
   section(
     "pier-south",
     "South pier",
     "Corner leg on the model's -Z side, from its footing to the underside of the first platform.",
+    { drawings: [plates.foundations, plates.bearings, plates.firstFloorLayout, plates.diagonalSection] },
   ),
   section(
     "pier-west",
     "West pier",
-    "Corner leg on the model's -X side, from its footing to the underside of the first platform.",
+    "Corner leg on the model's +X side, from its footing to the underside of the first platform.",
+    { drawings: [plates.foundations, plates.bearings, plates.firstFloorLayout] },
   ),
   section(
     "arches",
     "First-level arches",
     "Four decorative arches, one on each face, between neighbouring legs below the first platform.",
+    { drawings: [plates.arches] },
   ),
   section(
     "platform-1",
     "First platform",
     "Deck, fascia, and railing at the top of the four lower legs.",
+    { drawings: [plates.arches, plates.gallery, plates.firstFloorLayout, plates.floorElevations] },
   ),
   section(
     "shaft-mid",
     "First-to-second shaft",
     "The four lattice legs between the first and second platforms.",
+    { drawings: [plates.diagonalSection] },
   ),
   section(
     "platform-2",
     "Second platform",
     "Deck, fascia, and railing between the middle legs and the upper shaft.",
+    { drawings: [plates.floorElevations, plates.edouxLift] },
   ),
   section(
     "shaft-upper",
     "Upper shaft",
     "Single tapering lattice shaft between the second platform and the summit.",
+    { drawings: [plates.diagonalSection, plates.edouxLift] },
   ),
   section(
     "summit",
     "Summit",
     "Top decks, cabin, cupola, and antenna above the upper shaft.",
+    { drawings: [plates.upperPart, plates.floorElevations] },
   ),
 ];
 
@@ -116,10 +128,12 @@ const DRAWING_KEYS = [
   "title",
   "date",
   "image",
+  "thumbnail",
   "sourceArchive",
   "sourceUrl",
   "license",
   "caption",
+  "credit",
 ] as const;
 
 function isWebUrl(value: string): boolean {
@@ -166,10 +180,39 @@ function checkFact(label: string, field: FactField): string | null {
 export function validateSections(
   meshIds: readonly string[],
   records: readonly SectionRecord[] = sections,
+  overview: readonly DrawingRecord[] = overviewDrawings,
 ): void {
   const errors: string[] = [];
   const dataIds = new Set<string>();
-  const drawingIds = new Set<string>();
+  // One sheet may appear in several sections, but only as the same record.
+  const drawingsById = new Map<string, DrawingRecord>();
+
+  function checkDrawings(owner: string, drawings: readonly DrawingRecord[]): void {
+    const idsHere = new Set<string>();
+    for (const drawing of drawings) {
+      const name = `${owner} drawing "${drawing.id || "(missing id)"}"`;
+      for (const key of DRAWING_KEYS) {
+        if (!drawing[key].trim()) errors.push(`${name} is missing ${key}.`);
+      }
+      if (drawing.id) {
+        if (idsHere.has(drawing.id)) errors.push(`${name} is listed twice in this section.`);
+        idsHere.add(drawing.id);
+        const first = drawingsById.get(drawing.id);
+        if (!first) drawingsById.set(drawing.id, drawing);
+        else if (DRAWING_KEYS.some((key) => first[key] !== drawing[key])) {
+          errors.push(`${name} reuses a drawing id with different details.`);
+        }
+      }
+      for (const key of ["image", "thumbnail"] as const) {
+        if (drawing[key] && !isDrawingPath(drawing[key])) {
+          errors.push(`${name} ${key} must be a path under drawings/: ${drawing[key]}`);
+        }
+      }
+      if (drawing.sourceUrl && !isWebUrl(drawing.sourceUrl)) {
+        errors.push(`${name} sourceUrl is not http(s): ${drawing.sourceUrl}`);
+      }
+    }
+  }
 
   for (const record of records) {
     if (dataIds.has(record.id)) errors.push(`Duplicate section id ${record.id}.`);
@@ -187,23 +230,9 @@ export function validateSections(
       if (error) errors.push(error);
     }
 
-    for (const drawing of record.drawings) {
-      const name = `${record.id} drawing "${drawing.id || "(missing id)"}"`;
-      for (const key of DRAWING_KEYS) {
-        if (!drawing[key].trim()) errors.push(`${name} is missing ${key}.`);
-      }
-      if (drawing.id) {
-        if (drawingIds.has(drawing.id)) errors.push(`${name} reuses a drawing id.`);
-        drawingIds.add(drawing.id);
-      }
-      if (drawing.image && !isDrawingPath(drawing.image)) {
-        errors.push(`${name} image must be a path under drawings/: ${drawing.image}`);
-      }
-      if (drawing.sourceUrl && !isWebUrl(drawing.sourceUrl)) {
-        errors.push(`${name} sourceUrl is not http(s): ${drawing.sourceUrl}`);
-      }
-    }
+    checkDrawings(record.id, record.drawings);
   }
+  checkDrawings("overview", overview);
 
   const built = new Set(meshIds);
   if (built.size !== meshIds.length) errors.push("Two meshes share a section id.");
