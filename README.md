@@ -133,5 +133,4 @@ Use scans you can point at — for example plates from Gustave Eiffel's *La tour
 
 1. Have someone who reads French review the summaries.
 2. Add more plates where they help, such as VII and VIII (general framework), and the construction photographs.
-3. Tell ETH-Bibliothek that its scans are used at projecteiffel.org.
-4. Try the site on real touch devices.
+3. Try the site on real touch devices.
