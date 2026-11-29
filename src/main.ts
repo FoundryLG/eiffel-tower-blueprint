@@ -1,48 +1,97 @@
+import "@fontsource/cormorant-garamond/latin-500.css";
+import "@fontsource/cormorant-garamond/latin-600.css";
 import "./style.css";
-import { getSection, sections, validateSections } from "./data/sections.ts";
-import { createScene } from "./scene/createScene.ts";
-import { createTower } from "./scene/createTower.ts";
-import { bindPicking } from "./scene/interaction.ts";
+import { getSection, SECTION_GROUPS, SECTION_IDS, sections, validateSections } from "./data/sections.ts";
+import type { TowerView } from "./scene/view.ts";
+import { mountAbout, mountIntro } from "./ui/dialogs.ts";
+import { mountDrawingViewer } from "./ui/drawingViewer.ts";
 import { mountPanel } from "./ui/panel.ts";
 import { mountSectionList } from "./ui/sectionList.ts";
 
-const canvas = document.querySelector("#viewport");
-const nav = document.querySelector("#section-nav");
-const panelRoot = document.querySelector("#panel");
-const fallback = document.querySelector("#fallback");
+function required<T extends Element>(selector: string, type: new () => T): T {
+  const node = document.querySelector(selector);
+  if (!(node instanceof type)) throw new Error(`Missing ${selector}`);
+  return node;
+}
 
-if (!(canvas instanceof HTMLCanvasElement)) throw new Error("Missing #viewport canvas");
-if (!(nav instanceof HTMLElement)) throw new Error("Missing #section-nav");
-if (!(panelRoot instanceof HTMLElement)) throw new Error("Missing #panel");
-if (!(fallback instanceof HTMLElement)) throw new Error("Missing #fallback");
+const viewport = required("#viewport", HTMLCanvasElement);
+const header = required("#chrome", HTMLElement);
+const nav = required("#section-nav", HTMLElement);
+const panelRoot = required("#panel", HTMLElement);
+const fallback = required("#fallback", HTMLElement);
+const hoverLabel = required("#hover-label", HTMLElement);
+const resetButton = required("#reset-view", HTMLButtonElement);
 
-const viewport: HTMLCanvasElement = canvas;
+// The build already rejects bad data. In development, report it without blanking the page.
+try {
+  validateSections(SECTION_IDS);
+} catch (error) {
+  console.error(error);
+}
 
-const tower = createTower();
-validateSections(tower.ids);
-
+let view: TowerView | null = null;
 let selectedId: string | null = null;
 let hoveredId: string | null = null;
 
-const panel = mountPanel(panelRoot, () => select(null));
-const list = mountSectionList(nav, sections, {
+const openDrawing = mountDrawingViewer(required("#drawing-viewer", HTMLDialogElement));
+const panel = mountPanel(panelRoot, sections, {
+  onClose: () => select(null),
+  onSelect: (id) => select(id),
+  onDrawing: openDrawing,
+});
+const list = mountSectionList(nav, sections, SECTION_GROUPS, {
   onSelect: (id) => select(id),
   onHover: (id) => setHovered(id),
 });
 
-function setHovered(id: string | null): void {
+function setHovered(id: string | null, at?: { x: number; y: number }): void {
+  const record = id && at ? getSection(id) : undefined;
+  hoverLabel.hidden = !record;
+  if (record && at) {
+    hoverLabel.textContent = record.name;
+    hoverLabel.style.transform = `translate(${at.x + 14}px, ${at.y + 14}px)`;
+  }
   if (hoveredId === id) return;
   hoveredId = id;
-  tower.setHighlight(hoveredId, selectedId);
-  viewport.style.cursor = id ? "pointer" : "";
+  view?.setHighlight(hoveredId, selectedId);
+  list.setHovered(id);
+  viewport.style.cursor = id && at ? "pointer" : "";
+}
+
+/** Space the interface covers, so the camera can centre the tower in what is left. */
+function updateInsets(): void {
+  const narrow = window.matchMedia("(max-width: 800px)").matches;
+  const open = !panelRoot.hidden;
+  view?.setInsets(
+    narrow
+      ? {
+          top: header.offsetHeight,
+          right: 0,
+          bottom: open ? panelRoot.offsetHeight : nav.offsetHeight,
+          left: 0,
+        }
+      : { top: 0, right: open ? panelRoot.offsetWidth : 0, bottom: 0, left: nav.offsetWidth },
+  );
 }
 
 function select(id: string | null): void {
-  if (id !== null && !getSection(id)) return;
+  const record = id ? getSection(id) : undefined;
+  if (id !== null && !record) return;
+  const previous = selectedId;
+  // Return focus to the list if closing would otherwise strand it.
+  const focusWasInPanel = panelRoot.contains(document.activeElement);
   selectedId = id;
-  tower.setHighlight(hoveredId, selectedId);
-  panel.show(id ? getSection(id) ?? null : null);
+  setHovered(null);
+  panel.show(record ?? null);
+  document.body.classList.toggle("panel-open", !!record);
   list.setActive(id);
+  if (!id && previous && (focusWasInPanel || document.activeElement === document.body)) {
+    list.focus(previous);
+    setHovered(null);
+  }
+  view?.setHighlight(hoveredId, selectedId);
+  updateInsets();
+  if (id !== previous) view?.focus(id);
   writeHash(id);
 }
 
@@ -58,27 +107,33 @@ function readHash(): string | null {
 }
 
 window.addEventListener("hashchange", () => select(readHash()));
+window.addEventListener("resize", updateInsets);
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") select(null);
+  // An open dialog handles its own Escape.
+  if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  if (selectedId) select(null);
+});
+resetButton.addEventListener("click", () => {
+  if (selectedId) select(null);
+  else view?.focus(null);
 });
 
-try {
-  const view = createScene(viewport);
-  view.scene.add(tower.object);
-  bindPicking({
-    canvas: viewport,
-    camera: view.camera,
-    target: tower.object,
-    onHover: setHovered,
-    onPick: select,
-  });
-  view.renderer.setAnimationLoop(() => {
-    view.controls.update();
-    view.renderer.render(view.scene, view.camera);
-  });
-  select(readHash());
-} catch (error) {
+mountAbout(required("#about", HTMLDialogElement), required("#about-open", HTMLButtonElement));
+const initial = readHash();
+mountIntro(required("#intro", HTMLDialogElement), initial !== null);
+select(initial);
+
+async function load3d(): Promise<void> {
+  const { startView } = await import("./scene/view.ts");
+  view = startView({ canvas: viewport, onHover: setHovered, onPick: select });
+  view.setHighlight(hoveredId, selectedId);
+  updateInsets();
+  view.focus(selectedId);
+  resetButton.hidden = false;
+}
+
+load3d().catch((error: unknown) => {
   console.error(error);
   fallback.hidden = false;
-  select(readHash());
-}
+  updateInsets();
+});

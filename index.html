@@ -4,20 +4,78 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Eiffel Tower sections</title>
+    <meta name="theme-color" content="#0b0a09" />
+    <meta
+      name="description"
+      content="Explore a schematic 3D model of the Eiffel Tower, section by section."
+    />
+    <title>Eiffel Tower · Section by section</title>
   </head>
   <body>
     <canvas id="viewport" aria-hidden="true"></canvas>
-    <header id="chrome">
-      <p class="eyebrow">Schematic model</p>
-      <h1>Eiffel Tower</h1>
-      <p class="hint">Drag to orbit. Scroll or pinch to zoom. Click a section, or choose one from the list.</p>
-    </header>
-    <nav id="section-nav" aria-label="Tower sections"></nav>
+
+    <div id="sidebar">
+      <header id="chrome">
+        <p class="eyebrow">Schematic model</p>
+        <h1>Eiffel Tower</h1>
+        <p class="hint">Drag to orbit. Scroll or pinch to zoom. Choose a section to look closer.</p>
+        <button type="button" id="about-open" class="quiet">About</button>
+        <p id="fallback" role="status" hidden>
+          The 3D view could not start. This browser may not support WebGL. The section list still
+          opens each entry.
+        </p>
+      </header>
+      <nav id="section-nav" aria-label="Tower sections"></nav>
+    </div>
+
+    <button type="button" id="reset-view" class="quiet" hidden>Reset view</button>
+    <div id="hover-label" aria-hidden="true" hidden></div>
     <aside id="panel" hidden></aside>
-    <p id="fallback" hidden>
-      WebGL is not available in this browser, so the 3D view cannot start. The section list still opens the notes panel.
-    </p>
+
+    <dialog id="intro" class="card" aria-labelledby="intro-title">
+      <p class="eyebrow">An exhibit in ten sections</p>
+      <h2 id="intro-title">Eiffel Tower</h2>
+      <p>
+        Turn the tower, choose a leg, an arch, or a platform, and open its entry. The model is
+        schematic, and the archive is still being assembled.
+      </p>
+      <form method="dialog">
+        <button class="primary" autofocus>Enter</button>
+      </form>
+    </dialog>
+
+    <dialog id="about" class="card" aria-labelledby="about-title">
+      <h2 id="about-title">About this exhibit</h2>
+      <h3>The model</h3>
+      <p>
+        The tower is original geometry built in code. It is not a measured model, and its
+        proportions and section names are not historical data.
+      </p>
+      <h3>Sources</h3>
+      <p>
+        A fact is shown only with a citation to a page or document that was actually consulted. A
+        drawing is shown only with its archive, source link, and checked license. Anything else
+        stays marked as not yet sourced.
+      </p>
+      <h3>Credits</h3>
+      <ul>
+        <li>
+          <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noreferrer noopener">three.js</a>,
+          MIT License (<a href="%BASE_URL%licenses/three.txt" target="_blank">text</a>)
+        </li>
+        <li>
+          <a href="https://github.com/CatharsisFonts/Cormorant" target="_blank" rel="noreferrer noopener">Cormorant Garamond</a>,
+          SIL Open Font License 1.1
+          (<a href="%BASE_URL%licenses/cormorant-garamond.txt" target="_blank">text</a>)
+        </li>
+      </ul>
+      <form method="dialog">
+        <button class="quiet">Close</button>
+      </form>
+    </dialog>
+
+    <dialog id="drawing-viewer"></dialog>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
