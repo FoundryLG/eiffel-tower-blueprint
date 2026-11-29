@@ -20,7 +20,7 @@ The entries are English summaries of Eiffel's French, and no French reader has r
 
 1. Pick a section on the site, or in [`src/data/entries.ts`](src/data/entries.ts).
 2. Open the cited plate or page in the [ETH-Bibliothek scan](https://doi.org/10.3931/e-rara-28271).
-3. [File a French check](https://github.com/FoundryLG/eiffel-tower-blueprint/issues/new?template=french-check.yml) with the section, the sentence, the page, and what you would change. Confirmations that a section reads correctly are just as useful.
+3. [File a French check](https://github.com/FoundryLG/project-eiffel/issues/new?template=french-check.yml) with the section, the sentence, the page, and what you would change. Confirmations that a section reads correctly are just as useful.
 
 Vous pouvez écrire en français. Merci !
 
