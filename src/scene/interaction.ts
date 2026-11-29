@@ -1,21 +1,24 @@
 import { Raycaster, Vector2 } from "three";
 import type { Camera, Object3D } from "three";
+import { createClickGesture } from "./clickGesture.ts";
+import type { PointerSample } from "./clickGesture.ts";
 import { sectionIdFromObject } from "./geometry.ts";
 
-const DRAG_SLOP_PX = 6;
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
 
 export function bindPicking(options: {
   canvas: HTMLCanvasElement;
   camera: Camera;
   target: Object3D;
-  onHover: (id: string | null) => void;
+  onHover: (id: string | null, at?: ScreenPoint) => void;
   onPick: (id: string | null) => void;
 }): void {
   const raycaster = new Raycaster();
   const pointer = new Vector2();
-  let tracking = false;
-  let downX = 0;
-  let downY = 0;
+  const gesture = createClickGesture();
 
   function pick(event: PointerEvent): string | null {
     const rect = options.canvas.getBoundingClientRect();
@@ -29,32 +32,34 @@ export function bindPicking(options: {
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, options.camera);
-    const hits = raycaster.intersectObject(options.target, true);
-    const first = hits[0];
-    if (!first) return null;
-    return sectionIdFromObject(first.object);
+    const first = raycaster.intersectObject(options.target, true)[0];
+    return first ? sectionIdFromObject(first.object) : null;
   }
 
-  options.canvas.addEventListener("pointermove", (event) => {
-    options.onHover(pick(event));
-  });
-
-  options.canvas.addEventListener("pointerleave", () => {
-    options.onHover(null);
+  const sample = (event: PointerEvent): PointerSample => ({
+    pointerId: event.pointerId,
+    isPrimary: event.isPrimary,
+    button: event.button,
+    x: event.clientX,
+    y: event.clientY,
   });
 
   options.canvas.addEventListener("pointerdown", (event) => {
-    tracking = true;
-    downX = event.clientX;
-    downY = event.clientY;
+    gesture.down(sample(event));
+    options.onHover(null);
   });
 
+  options.canvas.addEventListener("pointermove", (event) => {
+    // No hover work while dragging, and touch has no hover.
+    if (gesture.active() || event.pointerType === "touch") return;
+    options.onHover(pick(event), { x: event.clientX, y: event.clientY });
+  });
+
+  options.canvas.addEventListener("pointerleave", () => options.onHover(null));
+
+  window.addEventListener("pointermove", (event) => gesture.move(sample(event)));
+  window.addEventListener("pointercancel", (event) => gesture.cancel(event.pointerId));
   window.addEventListener("pointerup", (event) => {
-    if (!tracking) return;
-    tracking = false;
-    const dx = event.clientX - downX;
-    const dy = event.clientY - downY;
-    if (dx * dx + dy * dy > DRAG_SLOP_PX * DRAG_SLOP_PX) return;
-    options.onPick(pick(event));
+    if (gesture.up(sample(event))) options.onPick(pick(event));
   });
 }

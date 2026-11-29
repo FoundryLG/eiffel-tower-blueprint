@@ -4,20 +4,104 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Eiffel Tower sections</title>
+    <meta name="theme-color" content="#0b0a09" />
+    <meta
+      name="description"
+      content="Explore a schematic 3D model of the Eiffel Tower, section by section."
+    />
+    <title>Eiffel Tower · Section by section</title>
   </head>
   <body>
     <canvas id="viewport" aria-hidden="true"></canvas>
-    <header id="chrome">
-      <p class="eyebrow">Schematic model</p>
-      <h1>Eiffel Tower</h1>
-      <p class="hint">Drag to orbit. Scroll or pinch to zoom. Click a section, or choose one from the list.</p>
-    </header>
-    <nav id="section-nav" aria-label="Tower sections"></nav>
+
+    <div id="sidebar">
+      <header id="chrome">
+        <p class="eyebrow">Schematic model</p>
+        <h1>Eiffel Tower</h1>
+        <p class="hint">Drag to orbit. Scroll or pinch to zoom. Choose a section to look closer.</p>
+        <div class="header-actions">
+          <button type="button" id="overview-open" class="quiet">Elevation drawing</button>
+          <button type="button" id="about-open" class="quiet">About</button>
+        </div>
+        <p id="fallback" role="status" hidden>
+          The 3D view could not start. This browser may not support WebGL. The section list still
+          opens each entry.
+        </p>
+      </header>
+      <nav id="section-nav" aria-label="Tower sections"></nav>
+    </div>
+
+    <button type="button" id="reset-view" class="quiet" hidden>Reset view</button>
+    <div id="hover-label" aria-hidden="true" hidden></div>
     <aside id="panel" hidden></aside>
-    <p id="fallback" hidden>
-      WebGL is not available in this browser, so the 3D view cannot start. The section list still opens the notes panel.
-    </p>
+
+    <dialog id="intro" class="card" aria-labelledby="intro-title">
+      <p class="eyebrow">An exhibit in ten sections</p>
+      <h2 id="intro-title">Eiffel Tower</h2>
+      <p>
+        Turn the tower, choose a leg, an arch, or a platform, and open its entry. The model is
+        schematic. Each entry is drawn from Eiffel’s 1900 book, with plates from its atlas.
+      </p>
+      <form method="dialog">
+        <button class="primary" autofocus>Enter</button>
+      </form>
+    </dialog>
+
+    <dialog id="about" class="card" aria-labelledby="about-title">
+      <h2 id="about-title">About this exhibit</h2>
+      <p>
+        Created by Luis Gutierrez
+        (<a href="https://x.com/foundryLG" target="_blank" rel="noreferrer noopener">follow @foundryLG on X</a>). This is a community project:
+        <a href="https://github.com/FoundryLG/eiffel-tower-blueprint" target="_blank" rel="noreferrer noopener">help improve it on GitHub</a>,
+        including by checking the entries against the French.
+      </p>
+      <h3>The model</h3>
+      <p>
+        The tower is original geometry built in code. It is not a measured model, and its
+        proportions and section names are not historical data.
+      </p>
+      <h3>Sources</h3>
+      <p>
+        A fact is shown only with a citation to a page or document that was actually consulted. A
+        drawing is shown only with its archive, source link, and checked license. Anything else
+        stays marked as not yet sourced. Entries are English summaries of the French, with page
+        numbers as printed in the book. Where the book disagrees with itself, the entry says so.
+        Heights and descriptions refer to the tower as first built.
+      </p>
+      <h3>Drawings</h3>
+      <p>
+        Eiffel, Gustave: Gustave Eiffel. La tour de trois cents mètres. Paris : Société des
+        imprimeries Lemercier, MDCCCC [1900]. ETH-Bibliothek Zürich, Rar 9704,
+        <a href="https://doi.org/10.3931/e-rara-28271" target="_blank" rel="noreferrer noopener">https://doi.org/10.3931/e-rara-28271</a>
+        / Public Domain Mark. The images here are cropped and resized.
+      </p>
+      <h3>License</h3>
+      <p>
+        © 2026 Luis Gutierrez. Code:
+        <a href="%BASE_URL%licenses/apache-2.0.txt" target="_blank">Apache License 2.0</a>. Written
+        text: <a href="%BASE_URL%licenses/cc-by-4.0.txt" target="_blank">CC BY 4.0</a>. The
+        <a href="%BASE_URL%licenses/notice.txt" target="_blank">notice</a> says how to credit it.
+        The drawings and the items below keep their own terms.
+      </p>
+      <h3>Credits</h3>
+      <ul>
+        <li>
+          <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noreferrer noopener">three.js</a>,
+          MIT License (<a href="%BASE_URL%licenses/three.txt" target="_blank">text</a>)
+        </li>
+        <li>
+          <a href="https://github.com/CatharsisFonts/Cormorant" target="_blank" rel="noreferrer noopener">Cormorant Garamond</a>,
+          SIL Open Font License 1.1
+          (<a href="%BASE_URL%licenses/cormorant-garamond.txt" target="_blank">text</a>)
+        </li>
+      </ul>
+      <form method="dialog">
+        <button class="quiet">Close</button>
+      </form>
+    </dialog>
+
+    <dialog id="drawing-viewer"></dialog>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

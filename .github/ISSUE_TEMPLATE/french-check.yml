@@ -1,0 +1,52 @@
+name: French check / Vérification du français
+description: Confirm or correct an entry against Eiffel's French.
+title: "French check: "
+body:
+  - type: markdown
+    attributes:
+      value: Vous pouvez répondre en français ou en anglais. You can answer in French or English.
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      options:
+        - North pier
+        - East pier
+        - South pier
+        - West pier
+        - First-level arches
+        - First platform
+        - First-to-second shaft
+        - Second platform
+        - Upper shaft
+        - Summit
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result / Résultat
+      options:
+        - Correct as written / Exact
+        - Needs a change / À corriger
+        - Unsure / Incertain
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: Sentence on the site / Phrase du site
+      description: Copy the sentence, or say that you checked the whole section.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Plate or page / Planche ou page
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Suggested change / Correction proposée
+      description: Quoting the French passage helps.

@@ -31,10 +31,14 @@ export interface DrawingRecord {
   /** Date printed on the sheet, or the publication date the archive gives. */
   date: string;
   image: string;
+  /** Small version for the panel, also under `public/`. */
+  thumbnail: string;
   sourceArchive: string;
   sourceUrl: string;
   license: string;
   caption: string;
+  /** Credit line in the wording the source asks for. */
+  credit: string;
 }
 
 export interface SectionRecord {

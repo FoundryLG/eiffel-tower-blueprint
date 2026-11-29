@@ -1,0 +1,23 @@
+Eiffel Tower sections
+Copyright 2026 Luis Gutierrez (https://x.com/foundryLG)
+
+Created by Luis Gutierrez (@foundryLG).
+https://github.com/FoundryLG/eiffel-tower-blueprint
+
+The code is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The written text is licensed under Creative Commons Attribution 4.0
+International (see LICENSE-CONTENT). To credit it, name Luis Gutierrez, link to
+the project and to https://creativecommons.org/licenses/by/4.0/, and say if you
+changed it.
+
+"Written text" means the English entries, captions, notes and documentation,
+including the strings in src/data/, the text in index.html and the files in
+docs/ and README.md. The code around those strings is under the Apache License.
+
+Not covered by either license:
+- The drawings in public/drawings/ are from Gustave Eiffel's "La tour de trois
+  cents mètres" (1900), ETH-Bibliothek Zürich, Rar 9704,
+  https://doi.org/10.3931/e-rara-28271, Public Domain Mark.
+- three.js (MIT) and Cormorant Garamond (SIL Open Font License 1.1) keep their
+  own terms; see public/licenses/.
