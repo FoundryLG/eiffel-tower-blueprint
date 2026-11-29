@@ -2,15 +2,16 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   build: {
-    chunkSizeWarningLimit: 800,
+    // three.js is one large chunk, loaded after the interface.
+    chunkSizeWarningLimit: 700,
   },
   server: {
-    host: "0.0.0.0",
+    host: "127.0.0.1",
     port: 43123,
     strictPort: true,
   },
   preview: {
-    host: "0.0.0.0",
+    host: "127.0.0.1",
     port: 43123,
     strictPort: true,
   },
