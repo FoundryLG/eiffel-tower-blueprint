@@ -261,13 +261,41 @@ dd { margin: 4px 0 0; }
 
 .fact-value { margin-top: 4px; }
 
+/* Used by the drawing viewer's details. */
 .source-line {
   margin-top: 4px;
   color: var(--muted);
   font-size: 0.82rem;
 }
 
+/* Keep the raised numbers from pushing lines apart. */
+.fact-value sup { margin-left: 2px; line-height: 0; }
+.fact-end { white-space: nowrap; }
+
+.source-marker {
+  padding: 2px 3px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 0.72rem;
+}
+
+.source-marker:hover { text-decoration: underline; }
+
 .fact-list { margin: 0; padding-left: 18px; }
+
+.sources {
+  margin: 0;
+  padding-left: 22px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.sources li { padding: 3px 4px; }
+
+.sources li:focus { background: var(--surface); outline: 1px solid var(--accent); }
+
+#panel h3 + dl { margin-top: 0; }
 
 .empty-drawings {
   padding: 24px 16px;
@@ -275,13 +303,56 @@ dd { margin: 4px 0 0; }
   text-align: center;
 }
 
+/* One row that scrolls sideways, so the drawings do not push the specs far down.
+   The padding leaves room for focus rings, which a scroll container would clip. */
 .drawings {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  display: flex;
   gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  padding: 4px 4px 10px;
+  margin: 0 -4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .drawings { scroll-behavior: smooth; }
+}
+
+.drawing-row { position: relative; }
+
+/* Level with the middle of the thumbnails, over the edge of the row. */
+.row-arrow {
+  position: absolute;
+  z-index: 1;
+  top: 38px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0 0 4px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: #12100eee;
+  color: var(--accent);
+  box-shadow: 0 2px 10px #000a;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.row-arrow.back { left: -14px; }
+.row-arrow.forward { right: -14px; }
+
+.row-arrow:hover { background: var(--accent); color: var(--bg); }
+
+/* Narrow enough that the next card peeks in and shows there is more to scroll to.
+   Titles are clamped so one long name does not set the height of the whole row. */
 .drawing-card {
+  flex: 0 0 136px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -303,6 +374,13 @@ dd { margin: 4px 0 0; }
 }
 
 .drawing-card span { color: var(--muted); }
+
+.drawing-card strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 
 .pager {
   display: grid;

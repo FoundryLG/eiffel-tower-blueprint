@@ -25,7 +25,7 @@ npm run preview   # serve dist/ on port 43123
 ```
 
 - `npm run smoke` validates the section data, confirms every drawing file exists, and raycasts the tower from several angles to confirm every section can be clicked. No browser needed.
-- `npm test` covers data validation, the click gesture, camera framing, and drawing zoom.
+- `npm test` covers data validation, the click gesture, camera framing, drawing zoom, source numbering, and the drawing-row arrows.
 
 Bad data fails the build. GitHub Actions runs `npm run build` on pull requests and on `main`.
 
