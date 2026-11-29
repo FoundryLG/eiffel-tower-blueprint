@@ -1,72 +1,82 @@
 # Eiffel Tower sections
 
-A static, client-side Three.js view of a **schematic** Eiffel Tower, split into ten clickable sections. Orbit, hover, and click work. The side panel reads `src/data/sections.ts`.
+A static, client-side Three.js exhibit of a **schematic** Eiffel Tower, split into ten sections. Visitors orbit the tower, pick a section on the model or in the list, and read its entry.
 
-Facts and original drawings are intentionally empty. Every historical field is marked `TODO` until someone attaches a real citation. The mesh is original geometry written for this repo. It is not a measured model and it does not use a third-party 3D asset.
+Facts and original drawings are intentionally empty. Every historical field is marked `todo` until someone attaches a real citation. The model is original geometry written for this repo. It is not a measured model and it does not use a third-party 3D asset.
 
 ## Run
+
+Needs Node 22.18 or newer (the scripts run TypeScript directly).
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://127.0.0.1:43123](http://127.0.0.1:43123).
-
-`npm run smoke` builds the tower in Node and checks that every section can be raycast. It does not need a browser.
+Open [http://127.0.0.1:43123](http://127.0.0.1:43123). The dev and preview servers listen on this machine only; to try the site from a phone on your network, run `npm run dev -- --host`.
 
 Drag to orbit, scroll or pinch to zoom, click a section or use the list. Escape closes the panel. A hash such as `#section=platform-1` opens that section.
 
-## Build
+## Check and build
 
 ```bash
-npm run build
-npm run preview
+npm run build     # typecheck, smoke check, tests, then a static site in dist/
+npm run preview   # serve dist/ on port 43123
 ```
 
-`npm run build` typechecks with `tsc`, then writes a static site to `dist/`. `npm run preview` serves that folder on port 43123.
+- `npm run smoke` validates the section data, confirms every drawing file exists, and raycasts the tower from several angles to confirm every section can be clicked. No browser needed.
+- `npm test` covers data validation, the click gesture, camera framing, and drawing zoom.
+
+Bad data fails the build. GitHub Actions runs `npm run build` on pull requests and on `main`.
 
 ## Deploy
 
-Upload the contents of `dist/` to any static file host. The site has no server, no database, and no accounts.
+Upload the contents of `dist/` to any static file host. The site has no server, no database, and no accounts. No host is set up yet.
 
-If the site is served from a subpath, set `base` in `vite.config.ts` (for example `base: "/eiffel/"`) and build again. Drawing images use `import.meta.env.BASE_URL`, so they follow that setting.
+If the site is served from a subpath, set `base` in `vite.config.ts` (for example `base: "/eiffel/"`) and build again.
 
 ## Layout
 
 ```
-index.html              Page shell: canvas, section list, panel
-src/main.ts             Wires the scene, picking, list, and panel
-src/types.ts            FactField, DrawingRecord, SectionRecord
-src/data/sections.ts    Section list and TODO facts. Edit this to add sources.
-src/scene/profile.ts    Schematic size knobs. Not historical dimensions.
-src/scene/geometry.ts   Beams and invisible click quads
-src/scene/createTower.ts  Ten section meshes
-src/scene/createScene.ts  Renderer, camera, lights, orbit controls
-src/scene/interaction.ts  Hover and click picking
-src/ui/panel.ts         Side panel. Renders whatever the data file contains.
-src/ui/sectionList.ts   Section buttons
-public/drawings/        Put verified scans here. Empty for now.
+index.html                Page shell, intro and about dialogs
+src/main.ts               Wires the list, panel, dialogs, and 3D view
+src/types.ts              FactField, DrawingRecord, SectionRecord
+src/data/sections.ts      Section list, groups, facts, validation. Edit this to add sources.
+src/scene/profile.ts      Schematic size settings. Not historical dimensions.
+src/scene/parts/          Legs, arches, platforms, shaft, summit
+src/scene/createTower.ts  Assembles the ten sections
+src/scene/geometry.ts     Beams, hulls, and merging
+src/scene/view.ts         3D entry point, loaded after the interface
+src/scene/createScene.ts  Renderer, lights, floor, orbit controls
+src/scene/cameraRig.ts    Camera moves (math in framing.ts)
+src/scene/interaction.ts  Hover and click (gesture rules in clickGesture.ts)
+src/ui/                   Panel, section list, dialogs, drawing viewer
+scripts/smoke.ts          Data and model checks
+tests/                    node:test unit tests
+public/drawings/          Put verified scans here. Empty for now.
+public/licenses/          Third-party license texts
 ```
 
-Section ids, in order: `pier-north`, `pier-east`, `pier-south`, `pier-west`, `arches`, `platform-1`, `shaft-mid`, `platform-2`, `shaft-upper`, `summit`.
+Section ids: `pier-north`, `pier-east`, `pier-south`, `pier-west`, `arches`, `platform-1`, `shaft-mid`, `platform-2`, `shaft-upper`, `summit`. Keep them stable, because they appear in shared links.
 
-`validateSections` runs at startup. It throws if a mesh id and a data record drift apart, if a `todo` field has text, or if a `sourced` field has no citation.
+`validateSections` throws if a mesh id and a data record drift apart, if a `todo` field has text, if a `sourced` field has no `http(s)` citation, or if a drawing record is incomplete, reuses an id, or points outside `drawings/`.
 
 ## Adding a sourced fact
 
-Replace a `todoFact()` only when the source is open in front of you:
+Add a fact only when the source is open in front of you. Pass it as part of the last argument of that section's `section()` call:
 
 ```ts
-heightRange: {
-  status: "sourced",
-  value: "Wording taken from that source.",
-  source: {
-    title: "Document title",
-    url: "https://example.test/the-page-you-opened",
-    accessed: "YYYY-MM-DD",
+section("summit", "Summit", "Top decks, cabin, cupola, and antenna above the upper shaft.", {
+  heightRange: {
+    status: "sourced",
+    value: "Wording taken from that source.",
+    source: {
+      title: "Document title",
+      url: "https://example.test/the-page-you-opened",
+      accessed: "YYYY-MM-DD",
+    },
   },
-},
+}),
 ```
 
 Do not invent figures, dates, or descriptions to make the panel look finished. Extra notes go in `facts` as more `FactField`s. Leave `facts` empty if you have none.
@@ -74,20 +84,23 @@ Do not invent figures, dates, or descriptions to make the panel look finished. E
 ## Adding a drawing
 
 1. Save the scan as a file under `public/drawings/`.
-2. Append a `DrawingRecord` (see `src/types.ts`) with title, date, image path, archive name, source URL, license, and caption.
-3. If no verified public-domain or openly licensed sheet exists for that section, leave `drawings` as `[]`. The panel already says that none is attached.
+2. In `src/data/sections.ts`, pass a `drawings` list (see `DrawingRecord` in `src/types.ts`) as the last argument of that section's `section()` call: a unique id, title, date, image path such as `drawings/name.jpg`, archive name, source URL, license, and caption.
+3. Run `npm run build`. The panel shows a thumbnail that opens in the zoomable viewer.
+4. If no verified public-domain or openly licensed sheet exists for a section, leave `drawings` empty.
 
-Use scans you can point at — for example plates from Gustave Eiffel's *La tour de trois cents mètres* (Paris: Lemercier, 1900) on [Gallica](https://gallica.bnf.fr/ark:/12148/bpt6k6542854f) or files on Wikimedia Commons whose license you have checked. Record that license in the data file. Do not draw stand-in blueprints.
+Use scans you can point at — for example plates from Gustave Eiffel's *La tour de trois cents mètres* (Paris: Lemercier, 1900) on [Gallica](https://gallica.bnf.fr/ark:/12148/bpt6k6542854f) or files on Wikimedia Commons whose license you have checked. Check each item's reuse terms and record them in the data file. Do not draw stand-in blueprints.
 
 ## Credits
 
-- Tower mesh: original schematic geometry in this repository. No third-party model, so there is no model license to attribute. Proportions in `src/scene/profile.ts` are layout knobs, not survey data.
-- [three.js](https://github.com/mrdoob/three.js) (MIT), including `OrbitControls`.
+- Tower model: original schematic geometry in this repository. Proportions in `src/scene/profile.ts` are layout settings, not survey data.
+- [three.js](https://github.com/mrdoob/three.js) (MIT), including `OrbitControls` and `BufferGeometryUtils`.
+- [Cormorant Garamond](https://github.com/CatharsisFonts/Cormorant) (SIL OFL 1.1), self-hosted through `@fontsource`.
 - No drawings are shipped yet.
+- This repository has no license of its own yet.
 
 ## Next steps
 
-1. Replace the schematic lattice with a cleaner procedural model, still original geometry or a model whose license allows web use. Record that license in this file if you bring one in.
-2. Source each fact from a page you opened, then flip the field to `sourced` with a citation. Likely starting points: the official tower key figures, and Eiffel's 1900 text and atlas. Do not copy unsourced numbers out of `profile.ts`.
-3. For each section, attach a verified plate or leave the drawing list empty and keep the panel's gap message.
-4. Add an intro overlay, tighten the mobile layout, and take screenshots of the tower and an open panel.
+1. Source each fact from a page you opened, then flip the field to `sourced` with a citation. Likely starting points: the official tower key figures, and Eiffel's 1900 text and atlas. Do not copy numbers out of `profile.ts`.
+2. For each section, attach a verified plate or leave the drawing list empty.
+3. Choose a host and a license.
+4. Try the site on real touch devices.
