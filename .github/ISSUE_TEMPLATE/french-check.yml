@@ -5,10 +5,14 @@ body:
   - type: markdown
     attributes:
       value: Vous pouvez répondre en français ou en anglais. You can answer in French or English.
+  # Both dropdowns allow multiple choices so that they start empty. A single-choice
+  # dropdown opens with its first option already selected.
   - type: dropdown
     id: section
     attributes:
       label: Section
+      description: Choose one / Choisissez-en une
+      multiple: true
       options:
         - North pier
         - East pier
@@ -26,6 +30,8 @@ body:
     id: result
     attributes:
       label: Result / Résultat
+      description: Choose one / Choisissez-en un
+      multiple: true
       options:
         - Correct as written / Exact
         - Needs a change / À corriger
