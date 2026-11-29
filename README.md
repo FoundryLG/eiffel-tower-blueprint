@@ -1,8 +1,28 @@
 # Eiffel Tower sections
 
+Created by Luis Gutierrez ([@foundryLG](https://x.com/foundryLG)). **[Follow me on X](https://x.com/foundryLG)** to see where the project goes next.
+
+A community project for learning how the Eiffel Tower was engineered.
+
 A static, client-side Three.js exhibit of a **schematic** Eiffel Tower, split into ten sections. Visitors orbit the tower, pick a section on the model or in the list, and read its entry.
 
 Each section has a written entry and plates from Eiffel's 1900 book. Every statement carries a citation; the evidence and open questions are in [docs/sources.md](docs/sources.md). The model is original geometry written for this repo. It is not a measured model and it does not use a third-party 3D asset.
+
+## Join in
+
+### Vous parlez français ? Help check the French
+
+The entries are English summaries of Eiffel's French, and no French reader has reviewed them yet. If you read French, please compare them with the book:
+
+1. Pick a section on the site, or in [`src/data/entries.ts`](src/data/entries.ts).
+2. Open the cited plate or page in the [ETH-Bibliothek scan](https://doi.org/10.3931/e-rara-28271).
+3. [File a French check](https://github.com/FoundryLG/eiffel-tower-blueprint/issues/new?template=french-check.yml) with the section, the sentence, the page, and what you would change. Confirmations that a section reads correctly are just as useful.
+
+Vous pouvez écrire en français. Merci !
+
+### Other ways to help
+
+Correct a fact, add a plate, improve the model or test the site on a phone. Every historical statement needs a source that you opened: see [Adding a sourced fact](#adding-a-sourced-fact). Start with the [contributing guide](CONTRIBUTING.md).
 
 ## Run
 
@@ -31,9 +51,12 @@ Bad data fails the build. GitHub Actions runs `npm run build` on pull requests a
 
 ## Deploy
 
-Upload the contents of `dist/` to any static file host. The site has no server, no database, and no accounts. No host is set up yet.
+[`deploy.yml`](.github/workflows/deploy.yml) publishes the site to GitHub Pages on every push to `main`. It runs only while the repository is public. To turn it on:
 
-If the site is served from a subpath, set `base` in `vite.config.ts` (for example `base: "/eiffel/"`) and build again.
+1. In the repository on GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Push to `main`, or run the workflow from the **Actions** tab.
+
+For another static host, upload the contents of `dist/`. The site has no server, no database, and no accounts. If it is served from a subpath, build with that path, for example `BASE_PATH=/eiffel npm run build`.
 
 ## Layout
 
@@ -57,7 +80,7 @@ src/ui/                   Panel, section list, dialogs, drawing viewer
 scripts/smoke.ts          Data and model checks
 tests/                    node:test unit tests
 public/drawings/          Web-sized scans and thumbnails
-public/licenses/          Third-party license texts
+public/licenses/          License texts shipped with the site
 ```
 
 Section ids: `pier-north`, `pier-east`, `pier-south`, `pier-west`, `arches`, `platform-1`, `shaft-mid`, `platform-2`, `shaft-upper`, `summit`. Keep them stable, because they appear in shared links.
@@ -91,11 +114,20 @@ Use scans you can point at — for example plates from Gustave Eiffel's *La tour
 - [three.js](https://github.com/mrdoob/three.js) (MIT), including `OrbitControls` and `BufferGeometryUtils`.
 - [Cormorant Garamond](https://github.com/CatharsisFonts/Cormorant) (SIL OFL 1.1), self-hosted through `@fontsource`.
 - Drawings: Eiffel, Gustave: Gustave Eiffel. *La tour de trois cents mètres*. Paris: Société des imprimeries Lemercier, 1900. ETH-Bibliothek Zürich, Rar 9704, <https://doi.org/10.3931/e-rara-28271>, Public Domain Mark. Plates I, II, III, VI, XI, XIII, XV, XVIII, XIX, XX, XXIII ter, and XXIV, cropped and resized. ETH asks to be told where its material is used.
-- This repository has no license of its own yet.
+
+## License
+
+© 2026 Luis Gutierrez.
+
+- Code: [Apache License 2.0](LICENSE).
+- Written text (entries, captions, notes and documentation): [Creative Commons Attribution 4.0](LICENSE-CONTENT).
+- The drawings, three.js and the font keep their own terms.
+
+[NOTICE](NOTICE) explains what each license covers and how to credit the project.
 
 ## Next steps
 
 1. Have someone who reads French review the summaries.
 2. Add more plates where they help, such as VII and VIII (general framework), and the construction photographs.
-3. Choose a host and a license.
+3. Publish the site, then tell ETH-Bibliothek where its scans are used.
 4. Try the site on real touch devices.

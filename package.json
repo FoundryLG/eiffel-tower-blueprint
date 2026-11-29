@@ -1,6 +1,8 @@
 {
   "name": "eiffel-tower-sections",
   "private": true,
+  "license": "Apache-2.0",
+  "author": "Luis Gutierrez (https://x.com/foundryLG)",
   "version": "0.1.0",
   "type": "module",
   "engines": {
