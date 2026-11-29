@@ -4,7 +4,7 @@ Thanks for helping [Project Eiffel](https://projecteiffel.org) teach people how 
 
 ## Check the French
 
-You do not need to write any code. Compare an entry with the cited plate or page in the [ETH-Bibliothek scan](https://doi.org/10.3931/e-rara-28271), then [file a French check](https://github.com/FoundryLG/eiffel-tower-blueprint/issues/new?template=french-check.yml). Say so when an entry is right, too. Vous pouvez écrire en français.
+You do not need to write any code. Compare an entry with the cited plate or page in the [ETH-Bibliothek scan](https://doi.org/10.3931/e-rara-28271), then [file a French check](https://github.com/FoundryLG/project-eiffel/issues/new?template=french-check.yml). Say so when an entry is right, too. Vous pouvez écrire en français.
 
 Page numbers in citations are the printed ones. In the text volume PDF, adding 25 gives the PDF page for the pages cited so far. Open questions are listed in [docs/sources.md](docs/sources.md).
 
